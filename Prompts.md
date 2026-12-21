@@ -99,3 +99,11 @@
 **AI Response Summary:** Suggested checking the user count first, hashing seeded passwords with bcrypt, and creating invoices with realistic consulting line items and due dates relative to the current date.
 
 **What I Changed:** Used named Nexus, Acme and Globex accounts with six consulting invoices across both clients. Paid invoices include a paid date, overdue invoices have past due dates, and every seeded total uses the same server calculation as newly created invoices.
+
+## Receipt email on hosts that block SMTP
+
+**Prompt:** "The deployed backend marks invoices Paid and generates the PDF, but receipt email times out because the host blocks outbound SMTP ports. How do I keep Nodemailer for local/SMTP setups and still deliver email in production?"
+
+**AI Response Summary:** Suggested sending through an HTTPS email API (Brevo) when an API key and a verified sender address are configured, keeping the same subject, body and PDF attachment (base64-encoded for the API), and falling back to the existing Nodemailer transporter otherwise.
+
+**What I Changed:** The Brevo path runs only when `BREVO_API_KEY` and `EMAIL_FROM` are set, logs the returned message id, and throws on a non-2xx response so the webhook handler's existing catch keeps payment confirmation independent of email delivery. `receiptEmailedAt` is still saved only after the provider accepts the message.

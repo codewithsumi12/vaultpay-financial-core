@@ -19,7 +19,7 @@ When Stripe confirms a payment through a signed webhook, the backend marks the i
 - Idempotent webhook handling for duplicate Stripe events
 - Professional PDF invoice/receipt generation
 - Automatic receipt email with the PDF attached
-- SMTP support with an Ethereal test-mail fallback for demos
+- Receipt email via Brevo HTTPS API or Nodemailer SMTP, with an Ethereal test-mail fallback for demos
 - Responsive navy finance-portal interface
 
 ## Tech Stack
@@ -79,9 +79,11 @@ SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=
 SMTP_PASS=
+BREVO_API_KEY=
+EMAIL_FROM=
 ```
 
-If the SMTP values are left empty, receipt email uses a Nodemailer Ethereal test account and the backend logs a preview URL.
+If `BREVO_API_KEY` and `EMAIL_FROM` (a verified Brevo sender) are set, receipt email is sent through the Brevo HTTPS API, which also works on hosts that block outbound SMTP ports. Otherwise Nodemailer is used: real SMTP when the SMTP values are set, or an Ethereal test account with a preview URL in the backend logs when they are left empty.
 
 ### Frontend
 
@@ -176,6 +178,8 @@ Use the webhook signing secret provided for that endpoint as `STRIPE_WEBHOOK_SEC
   - `SMTP_PORT`
   - `SMTP_USER`
   - `SMTP_PASS`
+  - `BREVO_API_KEY`
+  - `EMAIL_FROM`
 
 After deploying the backend, create a Stripe webhook endpoint pointing to:
 
