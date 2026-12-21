@@ -5,9 +5,9 @@ const { verifyToken, requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.use(verifyToken, requireAdmin);
-
-router.get('/clients', async function (req, res, next) {
+// Middleware is attached per route here. A router-level guard on /api
+// would also block the client invoice routes mounted after this router.
+router.get('/clients', verifyToken, requireAdmin, async function (req, res, next) {
   try {
     const clients = await User.find({ role: 'client' }).sort({ name: 1 });
     const invoices = await Invoice.find();
@@ -37,7 +37,7 @@ router.get('/clients', async function (req, res, next) {
   }
 });
 
-router.get('/stats', async function (req, res, next) {
+router.get('/stats', verifyToken, requireAdmin, async function (req, res, next) {
   try {
     const invoices = await Invoice.find();
     const totalClients = await User.countDocuments({ role: 'client' });
